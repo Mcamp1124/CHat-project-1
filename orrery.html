@@ -2218,7 +2218,7 @@ const STR = {
 'intro.d5':    ['노트 읽기 — 속성·링크·발췌가 오른쪽에 뜹니다','Read a note — its properties, links and excerpt appear on the right',
                 'ノートを読む — プロパティ・リンク・抜粋が右に出ます','阅读笔记 — 属性、链接和摘录显示在右侧'],
 'intro.k3':    ['M · 더블클릭','M · DBL-CLICK','M · ダブルクリック','M · 双击'],
-'intro.d6':    ['볼트가 생겨난 순서대로 다시 재생하기','Replay the vault forming, in the order you wrote it',
+'intro.d6':    ['볼트가 생겨난 순서대로 다시 재생하기','Replay formation using available note dates',
                 'ボルトができた順に再生する','按写作顺序重放仓库的形成'],
 'intro.gen':   ['◌ 제네시스 보기','◌ WATCH GENESIS','◌ ジェネシスを見る','◌ 观看创世'],
 'intro.k1':    ['끌기 · 휠','DRAG · WHEEL','ドラッグ · ホイール','拖动 · 滚轮'],
@@ -2231,7 +2231,7 @@ const STR = {
                 '按笔记名称查找'],
 'intro.d3':    ['노트 하나의 이웃을 마인드맵으로 펼치기','Open one note\'s neighbourhood as a mind map',
                 'ノート一つの隣人をマインドマップで開く','把一篇笔记的邻居展开为思维导图'],
-'intro.d4':    ['고른 노트를 옵시디언에서 열기','Open the selected note in Obsidian',
+'intro.d4':    ['고른 노트를 옵시디언에서 열기','Open the selected note in Atlas',
                 '選んだノートをObsidianで開く','在 Obsidian 中打开所选笔记'],
 'intro.d8':    ['볼트 전체 보기, 한 번 더 누르면 처음 행성으로','See the whole vault; press again for the planet you opened on',
                 'ボルト全体を見る。もう一度押すと最初の惑星へ','查看整个仓库；再按一次回到最初的行星'],
@@ -10544,15 +10544,15 @@ AUTOQ.at = performance.now(); AUTOQ.n = 0; AUTOQ.sum = 0;
    to is the reader's answer, not a guess about their machine. */
 const AUTOQ = { at: 0, n: 0, sum: 0 };
 function autoQuality(now) {
-  if (SET.qAuto || !AUTOQ.at || N < 600 || GEN.on) return;
+  if (SET.qAuto || !AUTOQ.at || N < 1 || GEN.on) return;
   const dt = now - AUTOQ.at;
   if (dt < 3000) return;                  // the adaptive sampler settles first
   AUTOQ.sum += fps; AUTOQ.n++;
   if (dt < 7000) return;
   SET.qAuto = 1;
   if (AUTOQ.sum / AUTOQ.n < 26 && qualityNow() !== 'fast') {
-    applyQuality('fast', true);
-    toast(T('q.auto'), 6000);
+    applyQuality(AUTOQ.sum / AUTOQ.n < 20 ? 'fast' : 'balanced', true);
+    toast('Quality adjusted for this device · choose Cinema in Controls to restore.', 6000);
   } else saveSet();
 }
 
@@ -18983,8 +18983,8 @@ function buildGraph(files, vaultName) {
          report its own freshness should show none, not a false present. */
       mt: hm && +hm.mtime > 0 ? +hm.mtime : 0,
       ct: hm && +hm.ctime > 0 ? +hm.ctime : 0,
-      w: (body.match(/\S+/g) || []).length,
-      sz: f.text.length, x: excerptOf(body)
+      w: hm && Number.isFinite(hm.words) ? hm.words : (body.match(/\S+/g) || []).length,
+      sz: hm && Number.isFinite(hm.chars) ? hm.chars : f.text.length, x: excerptOf(body)
     };
   });
   const K = recs.length;
@@ -20747,6 +20747,8 @@ window.vaultOrrery = {
   if (!api) { parent.postMessage({kind:'atlas:error',message:'3D engine unavailable on this device'},'*'); return; }
   api.setHosted(true);
   api.setLang('en');
+  // Atlas provides persistent navigation and an optional guide; no repeated modal.
+  introSeen = true;
   api.setLooseInFolder(true);
   let token=null, parentOrigin=null, active=false, pending=null, running=false;
   const state=()=>api.debug();
