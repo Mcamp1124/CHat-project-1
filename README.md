@@ -2,32 +2,26 @@
 
 [Open Atlas](https://mcamp1124.github.io/CHat-project-1/).
 
-## What this is
+Atlas now integrates the **actual open-source Vault Orrery engine**, not a lookalike. Its solar systems, Genesis replay, orbit, camera navigation, search, mind map, note inspector, path tracing, glow and quality controls come from Elliott Park's upstream renderer. Three.js r128 is bundled locally. The earlier original Atlas renderer is retained as a compatibility fallback.
 
-Original, dependency-free, animated knowledge graph. The graph uses actual note IDs and resolved wiki links, 3D force simulation, perspective projection, live orbit, animated link pulses, and original Blender-derived crystal, cage and orbital models. It contains no third-party tracking or remote JavaScript.
+## Source and attribution
 
-- Drag to orbit; shift-drag to pan; wheel or pinch to zoom.
-- Select a node or use the explorer to read and edit. Use `[[Note Title]]` to connect notes.
-- Filter by collection, focus connected notes, pause motion, and replay the graph's formation.
-- Import JSON or Markdown to this browser, merge without deleting existing notes, and export JSON backups.
+- [Vault Orrery](https://github.com/elliott-json-park/obsidian-vault-orrery), version 2.12.0 source, MIT, copyright 2026 Elliott Park. Upstream HTML blob `dce465a2ebdc94f76c11e8bebdb14fd638d53e8a`.
+- [Three.js r128](https://github.com/mrdoob/three.js/tree/r128), MIT. Library blob `b14f47c0908bab15e890b468d53bb07db0be3a18`.
+- Full original licenses are embedded at the head of `orrery.html`. The upstream renderer is intact except branding, local bundling, restricted silent mode, and the minimal read-only Atlas message bridge. The paid-supporter features were not unlocked or modified.
 
-## Public versus private
+## Using Atlas
 
-This GitHub repository is PUBLIC. Only generic starter content and app code belong here. Never add private content, exports, secrets, attachments, or authentication credentials. 
+- Use **Files** (left explorer) or **+ Note** to manage local notes. Select a planet to see its inspector, then Open in Atlas to edit it. Drag to orbit, scroll/pinch to zoom, press G for Genesis, R for the whole vault, ? for guide.
+- Import Markdown or JSON backups; export local JSON. Existing atlas-v1, atlas-v2 and atlas-v3 local data are preserved. Genesis uses available date metadata; undated notes don't have verified creation dates.
+- **Private vault** opens the authenticated cloud app with the same renderer, real research, attachments, sync and approved AI/MCP tools. That app is the durable source of truth.
 
-This GitHub Pages build is a browser-local demo and launcher, not a server database. Its **Private vault** button opens the separate, authenticated cloud vault. That private app renders the same graph from its actual saved notes, syncs across devices, and exposes private AI tools to authorized clients. Do not weaken its authentication or cross-origin guards, and never place private notes in public HTML.
+## Privacy and AI
 
-Existing browser data loads from atlas-v3, then atlas-v2 or atlas-v1. Earlier storage keys are left untouched. Git commit history preserves previous versions of the public interface.
+This repository is public. Only generic starter content and software code belong here. Never add private notes, exports, credentials, tokens or attachments. The engine is bundled in a sandboxed iframe without network access. It receives an in-memory display-only subset of the owner's selected notes from the host, and can only request opening a known note. Actual edits stay in the trusted editor, not the frame. Public Atlas saves locally; it does not synchronize to cloud.
 
-## Design references
+The separate private app retains all existing note IDs, revisions, attachments, cloud data and owner-only authenticated AI tools. Keep its backend and credentials private. Do not fetch private data from GitHub Pages or loosen CORS/authentication to make a public static page read private research.
 
-- [Official Obsidian graph view](https://obsidian.md/help/plugins/graph)
-- [Jarvis-style three-dimensional graph](https://github.com/Prompt-Surfer/obsidian-jarvis-ui)
-- [Experimental 3D graph visualization](https://darcynorman.net/2026/04/10/experimental-obsidian-3d-graph-renderer/)
-- [Obsidian animated graph showcase](https://nanselm.com/obsidian-graph/)
+## Dev handoff
 
-These are design references only. No external graph code or private note data is bundled.
-
-## Developer workflow
-
-Everything required for the public app is in `index.html`. The graph engine is the first script; the second script manages browser-local data, note interactions and imports. Deploy from `main` using GitHub Pages. Test the actual published page before handing it off.
+`index.html` is the host UI, local data migration, editor/backup and sandbox adapter. `orrery.html` contains the pinned engine, Three.js, original license notices and explicit host bridge. Use the original upstream repository for future renderer improvements, not a hand-built substitute. Verify the actual deployed page, WebGL fallback, note round-trip, sync, and private access after every significant update.
